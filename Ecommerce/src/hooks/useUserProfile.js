@@ -13,7 +13,7 @@ import {
 
 const useUserProfile = () => {
   const dispatch = useDispatch();
- 
+
   const profile = useSelector(selectUserProfile);
   const status = useSelector(selectUserStatus);
   const error = useSelector(selectUserError);
@@ -25,11 +25,10 @@ const useUserProfile = () => {
       dispatch(fetchProfile({ uid: targetUid }));
     },
     [dispatch]
-  );
-
+  ); 
   const saveProfile = useCallback(
     (payload = {}) => {
-      dispatch(updateProfile({ uid, payload }));
+      return dispatch(updateProfile({ uid, payload }));
     },
     [dispatch, uid]
   );

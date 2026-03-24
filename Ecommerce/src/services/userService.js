@@ -1,4 +1,3 @@
- 
 import {
   doc,
   setDoc,
@@ -11,6 +10,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
+import { uploadProfileImage } from './cloudinaryService';
 import createUserModel from '@/models/userModel';
 import createOrderModel from '@/models/orderModel';
 import UserRole from '@/enums/UserRole';
@@ -175,4 +175,5 @@ export {
   updateUserProfile,
   updateUserRole,
   toggleUserStatus,
+  uploadProfileImage,
 };

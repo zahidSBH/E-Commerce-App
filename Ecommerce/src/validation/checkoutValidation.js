@@ -6,16 +6,15 @@ export const checkoutValidation = {
       message: "Name must be at least 2 characters",
     },
     pattern: {
-      value: /^[a-zA-Z\s]+$/,
+      value: /^[a-zA-Z\u0980-\u09FF\s]+$/,
       message: "Name can only contain letters",
     },
-  },
-
+  }, 
   phone: {
     required: "Phone number is required",
     pattern: {
-      value: /^[+]?[\d\s\-()]{7,15}$/,
-      message: "Enter a valid phone number",
+      value: /^(?:\+88)?01[3-9]\d{8}$/,
+      message: "Enter a valid Bangladeshi phone number (e.g. 01XXXXXXXXX)",
     },
   },
 
@@ -34,12 +33,12 @@ export const checkoutValidation = {
       message: "Enter a valid city name",
     },
   },
-
+ 
   zip: {
-    required: "ZIP code is required",
+    required: "Postal code is required",
     pattern: {
-      value: /^[0-9]{4,10}$/,
-      message: "Enter a valid ZIP code",
+      value: /^[1-9]\d{3}$/,
+      message: "Enter a valid Bangladeshi postal code (4 digits, e.g. 1216)",
     },
   },
 
