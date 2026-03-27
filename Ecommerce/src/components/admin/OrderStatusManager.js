@@ -8,29 +8,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import theme from "@/constants/theme";
-import OrderStatus from "@/enums/OrderStatus";
 import SliceStatus from "@/enums/SliceStatus";
-
-const STATUS_LIST = Object.values(OrderStatus);
-
-const StatusButton = React.memo(({ statusValue, isSelected, onSelect }) => (
-  <TouchableOpacity
-    style={[
-      styles.statusOption,
-      isSelected && styles.statusOptionSelected,
-    ]}
-    onPress={() => onSelect(statusValue)}
-  >
-    <Text
-      style={[
-        styles.statusOptionText,
-        isSelected && styles.statusOptionTextSelected,
-      ]}
-    >
-      {statusValue}
-    </Text>
-  </TouchableOpacity>
-));
+import StatusGrid from "./orders/StatusGrid";
 
 const OrderStatusManager = ({
   currentStatus = null,
@@ -52,25 +31,20 @@ const OrderStatusManager = ({
         />
         <Text style={styles.sectionTitle}>Manage Status</Text>
       </View>
+
       <Text style={styles.currentStatusLabel}>
         Current Status:{" "}
         <Text style={styles.currentStatusValue}>{currentStatus || "N/A"}</Text>
       </Text>
-      <View style={styles.statusGrid}>
-        {STATUS_LIST.map((statusValue) => (
-          <StatusButton
-            key={statusValue}
-            statusValue={statusValue}
-            isSelected={selectedStatus === statusValue}
-            onSelect={onStatusSelect}
-          />
-        ))}
-      </View>
+
+      <StatusGrid
+        currentStatus={currentStatus}
+        selectedStatus={selectedStatus}
+        onStatusSelect={onStatusSelect}
+      />
+
       <TouchableOpacity
-        style={[
-          styles.updateButton,
-          isDisabled && styles.updateButtonDisabled,
-        ]}
+        style={[styles.updateButton, isDisabled && styles.updateButtonDisabled]}
         onPress={onUpdateStatus}
         disabled={isDisabled}
       >
@@ -115,32 +89,6 @@ const styles = StyleSheet.create({
   currentStatusValue: {
     fontWeight: theme.typography.fontWeightBold,
     color: theme.colors.primary,
-  },
-  statusGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.spacing.sm,
-    marginBottom: theme.spacing.lg,
-  },
-  statusOption: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.borderRadius.full,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  statusOptionSelected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.primaryFaded,
-  },
-  statusOptionText: {
-    fontSize: theme.typography.fontSizeXS,
-    color: theme.colors.textSecondary,
-  },
-  statusOptionTextSelected: {
-    color: theme.colors.primary,
-    fontWeight: theme.typography.fontWeightBold,
   },
   updateButton: {
     backgroundColor: theme.colors.primary,
