@@ -35,13 +35,27 @@ const getEstimatedDelivery = () => {
   return date.toDateString();
 };
 
-const createOrderModel = (data = {}) => ({
-  ...DEFAULT_ORDER_MODEL,
-  ...data,
-  invoiceNumber: data.invoiceNumber || generateInvoiceNumber(),
-  estimatedDelivery: data.estimatedDelivery || getEstimatedDelivery(),
-  placedAt: data.placedAt || new Date().toISOString(),
-});
+const createOrderModel = (data = {}) => {
+  const placedAt = data.placedAt || new Date().toISOString();
+  const status = data.status || OrderStatus.PENDING;
+ 
+  const statusHistory = data.statusHistory || [
+    {
+      status,
+      timestamp: placedAt,
+    },
+  ];
+
+  return {
+    ...DEFAULT_ORDER_MODEL,
+    ...data,
+    invoiceNumber: data.invoiceNumber || generateInvoiceNumber(),
+    estimatedDelivery: data.estimatedDelivery || getEstimatedDelivery(),
+    placedAt,
+    status,
+    statusHistory,
+  };
+};
 
 export { DEFAULT_ORDER_MODEL, generateInvoiceNumber, getEstimatedDelivery };
 export default createOrderModel;
