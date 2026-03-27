@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.fontSizeXXL,
     fontWeight: theme.typography.fontWeightBold,
     color: theme.colors.textPrimary,
-    letterSpacing: -0.5,
   },
   emailRow: {
     flexDirection: "row",
@@ -39,7 +38,6 @@ const styles = StyleSheet.create({
   email: {
     fontSize: theme.typography.fontSizeSM,
     color: theme.colors.textMuted,
-    letterSpacing: 0.2,
   },
 });
 

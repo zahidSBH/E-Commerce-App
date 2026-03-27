@@ -2,6 +2,7 @@ import React, { useEffect, useCallback } from "react";
 import {
   View,
   ScrollView,
+  Text,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +14,7 @@ import PrimaryButton from "@/components/PrimaryButton";
 import LoginHeader from "@/components/auth/LoginHeader";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import AuthFooter from "@/components/auth/AuthFooter";
+import GoogleButton from "@/components/auth/GoogleButton";
 
 import useAuth from "@/hooks/useAuth";
 import { authValidation } from "@/validation/authValidation";
@@ -20,7 +22,7 @@ import AuthRoutes from "@/enums/AuthRoutes";
 import theme from "@/constants/theme";
 
 const LoginScreen = ({ navigation = {}, initialError = null }) => {
-  const { login, loading, error, clearError } = useAuth();
+  const { login, signInWithGoogle, loading, error, clearError } = useAuth();
 
   const {
     control,
@@ -40,7 +42,7 @@ const LoginScreen = ({ navigation = {}, initialError = null }) => {
     async (data = {}) => {
       await login(data);
     },
-    [login]
+    [login],
   );
 
   const handleNavigateToSignUp = useCallback(() => {
@@ -103,6 +105,14 @@ const LoginScreen = ({ navigation = {}, initialError = null }) => {
           showArrow
         />
 
+        <View style={styles.dividerContainer}>
+          <View style={styles.divider} />
+          <Text style={styles.dividerText}>OR</Text>
+          <View style={styles.divider} />
+        </View>
+
+        <GoogleButton onPress={signInWithGoogle} loading={loading} />
+
         <AuthFooter onPress={handleNavigateToSignUp} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -120,6 +130,22 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.xxl,
     gap: theme.spacing.md,
+  },
+  dividerContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: theme.spacing.sm,
+    gap: theme.spacing.sm,
+  },
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: theme.colors.border,
+  },
+  dividerText: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.fontSizeXS,
+    fontWeight: theme.typography.fontWeightBold,
   },
 });
 

@@ -4,14 +4,16 @@ import {
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
+  GoogleAuthProvider,
+  signInWithCredential,
 } from "firebase/auth";
+import { GoogleSignin, statusCodes } from "@react-native-google-signin/google-signin";
 import { auth } from "@/config/firebase";
-import AppConstants from "@/constants/AppConstants";
 import {
   validateSignUpPayload,
   validateLoginPayload,
 } from "@/utils/authPayloadValidators";
-import { fetchUserProfile } from "@/services/userService";
+import { fetchUserProfile, createUserProfile } from "@/services/userService";
 
 const DEFAULT_STATE = {
   loading: false,
@@ -43,24 +45,63 @@ const useAuth = () => {
 
   const clearError = () => setError(null);
 
+  const signInWithGoogle = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      await GoogleSignin.hasPlayServices();
+      const userInfo = await GoogleSignin.signIn();
+      const idToken = userInfo?.data?.idToken;
+
+      if (!idToken) {
+        throw new Error("Google sign-in failed: missing ID token.");
+      }
+
+      const credential = GoogleAuthProvider.credential(idToken);
+      const userCredential = await signInWithCredential(auth, credential);
+
+      const { user } = userCredential;
+      const { data: profile, error: profileErr } = await createUserProfile({
+        uid: user.uid,
+        fullName: user.displayName || "Google User",
+        email: user.email,
+      });
+
+      if (profileErr) throw new Error(profileErr);
+      if (profile?.isDisabled) {
+        await signOut(auth);
+        throw new Error("Your account has been disabled.");
+      }
+    } catch (err) {
+      if (err.code === statusCodes.SIGN_IN_CANCELLED) {
+        
+      } else if (err.code === statusCodes.IN_PROGRESS) {
+        setError("Sign-in already in progress.");
+      } else if (err.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        setError("Google Play Services not available on this device.");
+      } else {
+        console.error("Google sign-in error:", err);
+        const message = resolveFirebaseError(err.code) || err.message;
+        setError(message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const signUp = async ({ fullName = "", email = "", password = "" } = {}) => {
-    const validationError = validateSignUpPayload({
-      fullName,
-      email,
-      password,
-    });
+    const validationError = validateSignUpPayload({ fullName, email, password });
     if (validationError) {
       setError(validationError);
       return { user: null, error: validationError };
     }
-
     setLoading(true);
     setError(null);
     try {
       const userCredential = await createUserWithEmailAndPassword(
         auth,
         email.trim(),
-        password,
+        password
       );
       await updateProfile(userCredential.user, {
         displayName: fullName.trim(),
@@ -81,14 +122,13 @@ const useAuth = () => {
       setError(validationError);
       return { user: null, error: validationError };
     }
-
     setLoading(true);
     setError(null);
     try {
       const userCredential = await signInWithEmailAndPassword(
         auth,
         email.trim(),
-        password,
+        password
       );
 
       const { data: profile, error: profileError } = await fetchUserProfile({
@@ -124,6 +164,7 @@ const useAuth = () => {
     setLoading(true);
     try {
       await signOut(auth);
+      await GoogleSignin.signOut();
       return { error: null };
     } catch (err) {
       const message = resolveFirebaseError(err.code);
@@ -141,6 +182,7 @@ const useAuth = () => {
     signUp,
     login,
     logout,
+    signInWithGoogle,
   };
 };
 

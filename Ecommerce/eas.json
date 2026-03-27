@@ -11,7 +11,21 @@
     },
     "preview": {
       "distribution": "internal",
-      "environment": "production"
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_FIREBASE_API_KEY": "AIzaSyD09K5Z7c1j639EY6bndaQyDr_8NFBuk3k",
+        "EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN": "ecommerce-a0fa3.firebaseapp.com",
+        "EXPO_PUBLIC_FIREBASE_PROJECT_ID": "ecommerce-a0fa3",
+        "EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET": "ecommerce-a0fa3.firebasestorage.app",
+        "EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID": "898036280152",
+        "EXPO_PUBLIC_FIREBASE_APP_ID": "1:898036280152:web:2133d6a196f8dd6a24532d",
+        "EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME": "dgy09nnrz",
+        "EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET": "profile",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "898036280152-bkj73t2tptcp79cqjjqlp4hiohb3m50f.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "898036280152-ghhb34nmmstcmn28ga8kvbvljo9dispj.apps.googleusercontent.com"
+      }
     },
     "production": {
       "autoIncrement": true,

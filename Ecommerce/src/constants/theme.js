@@ -45,6 +45,7 @@ const theme = Object.freeze({
 
     cancelled: "#D32F2F",
     cancelledBg: "#FFF5F5",
+    online: "#22C55E",
   },
 
   typography: {
@@ -67,6 +68,7 @@ const theme = Object.freeze({
     lg: 24,
     xl: 32,
     xxl: 48,
+    avatarOverlap: -55,
     badgeGap: 3,
     badgeVertical: 2,
   },
@@ -104,6 +106,7 @@ const theme = Object.freeze({
     avatarOuter: 104,
     avatarInner: 88,
     avatarSM: 44,
+    onlineBadge: 14,
   },
 
   opacity: {
@@ -138,6 +141,34 @@ const theme = Object.freeze({
       shadowOpacity: 0.05,
       shadowRadius: 8,
       elevation: 2,
+    },
+    profileCard: {
+      shadowColor: "#000000",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.08,
+      shadowRadius: 16,
+      elevation: 6,
+    },
+    avatar: {
+      shadowColor: "#e66d16",  
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.25,
+      shadowRadius: 16,
+      elevation: 12,
+    },
+    avatarInner: {
+      shadowColor: "#e66d16",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.4,
+      shadowRadius: 8,
+      elevation: 6,
+    },
+    editButton: {
+      shadowColor: "#e66d16",
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 4,
     },
   },
 });

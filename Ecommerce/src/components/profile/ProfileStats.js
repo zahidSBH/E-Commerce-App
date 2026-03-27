@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   statDivider: {
-    width: 1,
+    width: theme.borderWidth.sm,
     height: theme.sizes.iconButton,
     backgroundColor: theme.colors.border,
   },

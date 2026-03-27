@@ -2,6 +2,7 @@
   "expo": {
     "name": "Ecommerce",
     "slug": "Ecommerce",
+    "scheme": "ecommerce",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,27 +15,37 @@
     },
     "ios": {
       "supportsTablet": true,
-      "jsEngine": "hermes"
+      "jsEngine": "hermes",
+      "bundleIdentifier": "com.zahid7711.Ecommerce"
     },
     "android": {
       "jsEngine": "hermes",
+      "package": "com.zahid7711.Ecommerce",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "package": "com.zahid7711.Ecommerce"
+      }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-secure-store"],
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.898036280152-ghhb34nmmstcmn28ga8kvbvljo9dispj"
+        }
+      ]
+    ],
+    "owner": "zahid77702",
     "extra": {
       "eas": {
-        "projectId": "803128df-d2d7-4287-9d37-6ae377366e13"
+        "projectId": "f67f027d-d1a0-4dd5-92b0-1614b26debdd"
       }
-    },
-    "owner": "zahid7711"
+    }
   }
 }

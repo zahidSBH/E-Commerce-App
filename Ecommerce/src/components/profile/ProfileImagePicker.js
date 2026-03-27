@@ -32,7 +32,7 @@ const ProfileImagePicker = ({ onImageSelected }) => {
   return (
     <TouchableOpacity style={styles.container} onPress={pickImage}>
       <View style={styles.iconContainer}>
-        <Ionicons name="camera-outline" size={20} color={theme.colors.white} />
+        <Ionicons name="camera-outline" size={theme.iconSizes.sm + 2} color={theme.colors.white} />
       </View>
       <Text style={styles.text}>Change Photo</Text>
     </TouchableOpacity>
