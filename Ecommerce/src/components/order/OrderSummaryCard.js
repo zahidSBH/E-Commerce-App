@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: theme.spacing.xs },
     shadowOpacity: theme.opacity.shadow,
     shadowRadius: theme.spacing.sm,
-    elevation: theme.elevation.card,
+    elevation: theme.elevation.sm,
   },
 
   divider: {

@@ -9,6 +9,7 @@ import OrderCompleteScreen from "@/screens/checkout/OrderCompleteScreen";
 import OrdersScreen from "@/screens/profile/OrdersScreen";
 import WishlistScreen from "@/screens/profile/WishlistScreen";
 import EditProfileScreen from "@/screens/profile/EditProfileScreen";
+import OrderDetailScreen from "@/screens/profile/OrderDetailScreen";
 import ProductRoutes from "@/enums/ProductRoutes";
 import CheckoutRoutes from "@/enums/CheckoutRoutes";
 import ProfileRoutes from "@/enums/ProfileRoutes";
@@ -45,6 +46,10 @@ const MainNavigator = () => (
       name={ProfileRoutes.EDIT_PROFILE}
       component={EditProfileScreen}
       options={{ headerShown: true, title: "Edit Profile" }}
+    />
+    <Stack.Screen 
+      name={ProfileRoutes.ORDER_DETAIL} 
+      component={OrderDetailScreen} 
     />
   </Stack.Navigator>
 );
