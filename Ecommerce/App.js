@@ -12,12 +12,14 @@ import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import store from "@/store";
 import RootNavigator from "@/navigation/RootNavigator";
 import theme from "@/constants/theme";
+import useNotificationSetup from "@/hooks/useNotificationSetup";
 
 GoogleSignin.configure({
   webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
 });
 
 const App = () => {
+  useNotificationSetup();
   return (
     <Provider store={store}>
       <SafeAreaProvider>

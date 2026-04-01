@@ -39,8 +39,8 @@ export const fetchAllAdminOrders = createAsyncThunk(
 
 export const updateOrder = createAsyncThunk(
   "order/updateOrder",
-  async ({ orderId, status } = {}, { rejectWithValue }) => {
-    const { data, error } = await updateOrderStatus(orderId, status);
+  async ({ orderId, status, uid } = {}, { rejectWithValue }) => {
+    const { data, error } = await updateOrderStatus(orderId, status, uid);
     if (error) return rejectWithValue(error);
     return data;
   }

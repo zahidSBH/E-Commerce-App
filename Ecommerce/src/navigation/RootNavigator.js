@@ -4,6 +4,11 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useDispatch, useSelector } from "react-redux";
 
 import { auth } from "@/config/firebase";
+import * as Notifications from "expo-notifications";
+import { 
+  registerForPushNotifications, 
+  setupAndroidChannel 
+} from "@/services/notificationService";
 import {
   fetchProfile,
   clearProfile,
@@ -16,12 +21,14 @@ import { fetchOrderCount } from "@/store/thunks/orderThunks";
 import { clearHistory } from "@/store/slices/orderSlice";
 import { clearWishlistState } from "@/store/slices/wishlistSlice";
 import { clearCart } from "@/store/slices/cartSlice";
+import { fetchNotifications, clearNotifications, addLocalNotification } from "@/store/slices/notificationSlice";
 
 import AuthState from "@/enums/AuthState";
 import UserRole from "@/enums/UserRole";
 import AuthNavigator from "@/navigation/AuthNavigator";
 import MainNavigator from "@/navigation/MainNavigator";
 import AdminNavigator from "@/navigation/AdminNavigator";
+import InAppNotification from "@/components/common/InAppNotification";
 import theme from "@/constants/theme";
 
 const resolveNavigator = (role = UserRole.USER) => {
@@ -33,8 +40,18 @@ const resolveNavigator = (role = UserRole.USER) => {
   }
 };
 
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 const RootNavigator = () => {
   const [authState, setAuthState] = useState(AuthState.LOADING);
+  const [inAppNotif, setInAppNotif] = useState({ visible: false, title: "", body: "" });
   const dispatch = useDispatch();
   const profile = useSelector(selectUserProfile);
 
@@ -51,21 +68,47 @@ const RootNavigator = () => {
       });
       if (data) {
         dispatch(setProfile(data));
+      
+        dispatch(fetchNotifications(user.uid));
         return data;
       }
       return null;
     }
 
-     
     await Promise.allSettled([
       dispatch(getWishlist({ uid: user.uid })),
       dispatch(fetchOrderCount({ uid: user.uid })),
+      dispatch(fetchNotifications(user.uid)),
     ]);
 
     return result.payload ?? null;
   };
 
   useEffect(() => {
+    setupAndroidChannel();
+
+    
+    const notificationListener = Notifications.addNotificationReceivedListener(notification => {
+      const { title, body, data } = notification.request.content;
+      setInAppNotif({ visible: true, title, body });
+     
+      dispatch(addLocalNotification({
+        id: `local-${Date.now()}`,
+        title,
+        body,
+        data,
+        type: data?.type || 'SYSTEM',
+        isRead: false,
+        createdAt: Date.now(),
+      }));
+    });
+ 
+    const responseListener = Notifications.addNotificationResponseReceivedListener(response => {
+      const data = response.notification.request.content.data;
+      console.log("Notification tapped with data:", data);
+      
+    });
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         const profileData = await syncUserProfile(user);
@@ -76,10 +119,12 @@ const RootNavigator = () => {
           dispatch(clearHistory());
           dispatch(clearWishlistState());
           dispatch(clearCart());
+          dispatch(clearNotifications());
           setAuthState(AuthState.DISABLED);
           return;
         }
 
+        registerForPushNotifications(user.uid);
         setAuthState(AuthState.AUTHENTICATED);
       } else {
         setAuthState((prev) => {
@@ -88,12 +133,17 @@ const RootNavigator = () => {
           dispatch(clearHistory());
           dispatch(clearWishlistState());
           dispatch(clearCart());
+          dispatch(clearNotifications());
           return AuthState.UNAUTHENTICATED;
         });
       }
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      Notifications.removeNotificationSubscription(notificationListener);
+      Notifications.removeNotificationSubscription(responseListener);
+    };
   }, [dispatch]);
 
   if (authState === AuthState.LOADING) {
@@ -104,11 +154,22 @@ const RootNavigator = () => {
     );
   }
 
-  if (authState === AuthState.AUTHENTICATED) {
-    return resolveNavigator(profile?.role);
-  }
-
-  return <AuthNavigator disabledError={authState === AuthState.DISABLED} />;
+  return (
+    <View style={{ flex: 1 }}>
+      {authState === AuthState.AUTHENTICATED ? (
+        resolveNavigator(profile?.role)
+      ) : (
+        <AuthNavigator disabledError={authState === AuthState.DISABLED} />
+      )}
+      
+      <InAppNotification
+        visible={inAppNotif.visible}
+        title={inAppNotif.title}
+        body={inAppNotif.body}
+        onClose={() => setInAppNotif(prev => ({ ...prev, visible: false }))}
+      />
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

@@ -61,7 +61,7 @@ const AdminOrderDetails = ({ route, navigation }) => {
 
   const confirmUpdateStatus = async () => {
     const result = await dispatch(
-      updateOrder({ orderId, status: selectedStatus })
+      updateOrder({ orderId, status: selectedStatus, uid: order.uid })
     );
     setShowConfirmModal(false);
     if (!result.error) {

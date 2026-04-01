@@ -8,6 +8,7 @@ import wishlistReducer from '@/store/slices/wishlistSlice';
 import { fetchOrdersHistory } from '@/store/thunks/orderThunks';
 import { getWishlist, addToWishlist, removeFromWishlist } from '@/store/thunks/wishlistThunks';
 import adminUserReducer from '@/store/slices/adminUserSlice';
+import notificationReducer, { fetchNotifications } from '@/store/slices/notificationSlice';
 
 const store = configureStore({
   reducer: {
@@ -17,6 +18,7 @@ const store = configureStore({
     order: orderReducer,
     wishlist: wishlistReducer,
     adminUser: adminUserReducer,
+    notifications: notificationReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -28,6 +30,7 @@ const store = configureStore({
           getWishlist.fulfilled.type,
           addToWishlist.fulfilled.type,
           removeFromWishlist.fulfilled.type,
+          fetchNotifications.fulfilled.type,
         ],
         ignoredPaths: [
           "user.profile.createdAt",

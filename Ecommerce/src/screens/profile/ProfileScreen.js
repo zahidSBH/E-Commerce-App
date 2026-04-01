@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback } from "react";
-import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,6 +20,7 @@ import ProfileStats from "@/components/profile/ProfileStats";
 
 import theme from "@/constants/theme";
 import ProfileRoutes from "@/enums/ProfileRoutes";
+import { sendLocalTestNotification } from "@/services/notificationService";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
@@ -97,6 +98,17 @@ const ProfileScreen = () => {
 
           <View style={styles.divider} />
 
+          <TouchableOpacity 
+            style={styles.testButton}
+            onPress={() => sendLocalTestNotification()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="flask-outline" size={20} color={theme.colors.primary} />
+            <Text style={styles.testButtonText}>Test Notifications</Text>
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
           <LogoutButton onPress={logout} loading={loading} />
         </View>
       </ScrollView>
@@ -148,6 +160,19 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: theme.colors.border,
     marginBottom: theme.spacing.lg,
+  },
+  testButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: theme.spacing.md,
+    width: "100%",
+    justifyContent: "center",
+  },
+  testButtonText: {
+    marginLeft: theme.spacing.sm,
+    fontSize: 16,
+    color: theme.colors.primary,
+    fontWeight: "600",
   },
 });
 
