@@ -14,6 +14,10 @@ import {
   validateLoginPayload,
 } from "@/utils/authPayloadValidators";
 import { fetchUserProfile, createUserProfile } from "@/services/userService";
+import {
+  registerForPushNotifications,
+  setupAndroidChannel,
+} from "@/services/notificationService";
 
 const DEFAULT_STATE = {
   loading: false,
@@ -45,6 +49,15 @@ const useAuth = () => {
 
   const clearError = () => setError(null);
 
+  const _registerPushToken = async (uid) => {
+    try {
+      await setupAndroidChannel();
+      await registerForPushNotifications(uid);
+    } catch (err) {
+      console.warn("useAuth: Push token registration failed:", err);
+    }
+  };
+
   const signInWithGoogle = async () => {
     setError(null);
     setLoading(true);
@@ -72,6 +85,8 @@ const useAuth = () => {
         await signOut(auth);
         throw new Error("Your account has been disabled.");
       }
+
+      await _registerPushToken(user.uid);
     } catch (err) {
       if (err.code === statusCodes.SIGN_IN_CANCELLED) {
         
@@ -106,6 +121,7 @@ const useAuth = () => {
       await updateProfile(userCredential.user, {
         displayName: fullName.trim(),
       });
+      await _registerPushToken(userCredential.user.uid);
       return { user: userCredential.user, error: null };
     } catch (err) {
       const message = resolveFirebaseError(err.code);
@@ -150,6 +166,7 @@ const useAuth = () => {
         return { user: null, error: message };
       }
 
+      await _registerPushToken(userCredential.user.uid);
       return { user: userCredential.user, error: null };
     } catch (err) {
       const message = resolveFirebaseError(err.code);
