@@ -2,6 +2,8 @@ import PaymentMethod from "@/enums/PaymentMethod";
 import OrderStatus from "@/enums/OrderStatus";
 
 const DEFAULT_ORDER_MODEL = Object.freeze({
+  id: "",
+  uid: "",
   invoiceNumber: "",
   items: [],
   address: {

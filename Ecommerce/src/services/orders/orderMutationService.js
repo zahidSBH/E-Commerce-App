@@ -7,6 +7,7 @@ import {
 } from "firebase/firestore";
 import { db } from "@/config/firebase";
 import createOrderModel from "@/models/orderModel";
+import { sendOrderNotification } from "@/services/notificationService";
 
 const ORDERS_COLLECTION = "orders";
 
@@ -43,7 +44,7 @@ export const saveOrder = async ({ uid = "", orderData = {} } = {}) => {
 };
 
  
-export const updateOrderStatus = async (orderId = "", status = "") => {
+export const updateOrderStatus = async (orderId = "", status = "", uid = "") => {
   if (!orderId || !status) return { data: null, error: "Missing parameters." };
 
   try {
@@ -54,6 +55,10 @@ export const updateOrderStatus = async (orderId = "", status = "") => {
       status,
       updatedAt: serverTimestamp(),
     });
+
+    if (uid) {
+      await sendOrderNotification(uid, orderId, status);
+    }
 
     return { data: { id: orderId, status, updatedAt: now }, error: null };
   } catch (err) {

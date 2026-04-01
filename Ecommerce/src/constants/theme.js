@@ -42,6 +42,8 @@ const theme = Object.freeze({
 
     delivered: "#388E3C",
     deliveredBg: "#E8F5E9",
+ primaryOpacity08: "rgba(230,109,22,0.08)",
+  primaryOpacity20: "rgba(230,109,22,0.2)",
 
     cancelled: "#D32F2F",
     cancelledBg: "#FFF5F5",
@@ -55,6 +57,10 @@ const theme = Object.freeze({
     fontSizeLG: 16,
     fontSizeXL: 20,
     fontSizeXXL: 24,
+         
+    xs: 10, 
+        lineHeightSM: 18,
+lineHeightMD: 20,
     fontWeightRegular: "400",
     fontWeightMedium: "500",
     fontWeightSemiBold: "600",
@@ -68,6 +74,9 @@ const theme = Object.freeze({
     lg: 24,
     xl: 32,
     xxl: 48,
+
+    xxs: 4,  
+
     avatarOverlap: -55,
     badgeGap: 3,
     badgeVertical: 2,
@@ -98,7 +107,10 @@ const theme = Object.freeze({
     input: 48,
     button: 48,
     iconButton: 40,
-    badge: 16,
+avatarMD: 48,
+  dotSM: 8,
+    badge: 18,  
+
     iconCircleXL: 120,
     iconCircleLG: 96,
     iconCircleMD: 72,
@@ -119,6 +131,8 @@ const theme = Object.freeze({
     hairline: 0.5,
     sm: 1,
     md: 2,
+
+    mdPlus: 1.5,  
   },
 
   elevation: {
@@ -150,7 +164,7 @@ const theme = Object.freeze({
       elevation: 6,
     },
     avatar: {
-      shadowColor: "#e66d16",  
+      shadowColor: "#e66d16",
       shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.25,
       shadowRadius: 16,
@@ -163,6 +177,12 @@ const theme = Object.freeze({
       shadowRadius: 8,
       elevation: 6,
     },
+    zIndex: {
+  notification: 1000,
+  modal: 2000,
+},layout: {
+  screenPadding: 15,
+},
     editButton: {
       shadowColor: "#e66d16",
       shadowOffset: { width: 0, height: 4 },

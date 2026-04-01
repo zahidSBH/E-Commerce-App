@@ -8,6 +8,7 @@ const DEFAULT_USER_MODEL = Object.freeze({
   role: UserRole.USER,
   createdAt: null,
   updatedAt: null,
+  expoPushToken: null,
 });
 
 const sanitizeTimestamp = (value) => {
@@ -21,6 +22,8 @@ const createUserModel = (data = {}) => ({
   ...data,
   createdAt: sanitizeTimestamp(data.createdAt),
   updatedAt: sanitizeTimestamp(data.updatedAt),
+ 
+  expoPushToken: typeof data.expoPushToken === "string" ? data.expoPushToken : null,
 });
 
 export { DEFAULT_USER_MODEL };
