@@ -1,85 +1,118 @@
 import React, { useEffect, useCallback } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useSelector } from "react-redux";
 
 import useUserProfile from "@/hooks/useUserProfile";
 import useAuth from "@/hooks/useAuth";
 import useOrder from "@/hooks/useOrder";
+import { selectTotalOrderCount } from "@/store/selectors/orderSelectors";
+import { selectWishlistCount } from "@/store/selectors/wishlistSelectors";
+import useWishlist from "@/hooks/useWishlist";
 
 import Avatar from "@/components/profile/Avatar";
-import StatItem from "@/components/profile/StatItem";
 import LogoutButton from "@/components/profile/LogoutButton";
+import ProfileNotLoaded from "@/components/profile/ProfileNotLoaded";
+import ProfileInfo from "@/components/profile/ProfileInfo";
+import ProfileStats from "@/components/profile/ProfileStats";
 
 import theme from "@/constants/theme";
 import ProfileRoutes from "@/enums/ProfileRoutes";
+import { sendLocalTestNotification } from "@/services/notificationService";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
-  const { profile, isProfileLoaded, uid } = useUserProfile();
+  const { profile, isProfileLoaded, uid, loadProfile } = useUserProfile();
   const { logout, loading } = useAuth();
-  const { orderHistory, loadOrderHistory } = useOrder();
+  const { loadOrderHistory, loadOrderCount } = useOrder();
+  const { fetchItems: fetchWishlist } = useWishlist();
+
+  const totalOrderCount = useSelector(selectTotalOrderCount);
+  const wishlistCount = useSelector(selectWishlistCount);
 
   useEffect(() => {
     if (uid) {
       loadOrderHistory(uid);
+      loadOrderCount(uid);
+      fetchWishlist();
     }
-  }, [uid, loadOrderHistory]);
+  }, [uid, loadOrderHistory, loadOrderCount, fetchWishlist]);
+
+  
+  useFocusEffect(
+    useCallback(() => {
+      if (uid) {
+        loadProfile(uid);
+      }
+    }, [uid, loadProfile])
+  );
 
   const navigateToOrders = useCallback(() => {
     navigation.navigate(ProfileRoutes.ORDER_HISTORY);
   }, [navigation]);
 
-  const NotLoaded = () => (
-    <View style={styles.center}>
-      <Text style={styles.email}>No profile data found.</Text>
-    </View>
-  );
+  const navigateToWishlist = useCallback(() => {
+    navigation.navigate(ProfileRoutes.WISHLIST);
+  }, [navigation]);
 
   if (!isProfileLoaded) {
-    return <NotLoaded />;
+    return <ProfileNotLoaded />;
   }
 
-  const orderCount = orderHistory.length.toString();
+  const orderCount = totalOrderCount !== null ? totalOrderCount.toString() : "0";
 
   return (
-    <View style={styles.container}>
-      <View style={styles.headerBand} />
-      <View style={styles.card}>
-        <Avatar />
-        
-        <View style={styles.infoContainer}>
-          <Text style={styles.name}>{profile?.fullName ?? ""}</Text>
-          <View style={styles.emailRow}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView 
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.headerBand} />
+        <View style={styles.card}>
+          <Avatar uri={profile?.avatarUrl} />
+
+          <TouchableOpacity 
+            style={styles.editButton}
+            onPress={() => navigation.navigate(ProfileRoutes.EDIT_PROFILE)}
+            activeOpacity={0.7}
+          >
             <Ionicons
-              name="mail-outline"
-              size={theme.iconSizes.xs}
-              color={theme.colors.textMuted}
+              name="create-outline"
+              size={20}
+              color={theme.colors.white}
             />
-            <Text style={styles.email}>{profile?.email ?? ""}</Text>
-          </View>
-        </View>
+          </TouchableOpacity>
 
-        <View style={styles.divider} />
+          <ProfileInfo profile={profile} />
 
-        <View style={styles.statsRow}>
-          <StatItem
-            icon="bag-handle-outline"
-            label="Orders"
-            value={orderCount}
-            onPress={navigateToOrders}
+          <View style={styles.divider} />
+
+          <ProfileStats 
+            orderCount={orderCount}
+            wishlistCount={wishlistCount}
+            onOrdersPress={navigateToOrders}
+            onWishlistPress={navigateToWishlist}
           />
-          <View style={styles.statDivider} />
-          <StatItem icon="heart-outline" label="Wishlist" value="0" />
-          <View style={styles.statDivider} />
-          <StatItem icon="star-outline" label="Reviews" value="0" />
-        </View>
 
-        <View style={styles.divider} />
-        
-        <LogoutButton onPress={logout} loading={loading} />
-      </View>
-    </View>
+          <View style={styles.divider} />
+
+          <TouchableOpacity 
+            style={styles.testButton}
+            onPress={() => sendLocalTestNotification()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="flask-outline" size={20} color={theme.colors.primary} />
+            <Text style={styles.testButtonText}>Test Notifications</Text>
+          </TouchableOpacity>
+
+          <View style={styles.divider} />
+
+          <LogoutButton onPress={logout} loading={loading} />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
@@ -88,11 +121,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surface,
   },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: theme.colors.background,
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: theme.spacing.xl,
   },
   headerBand: {
     height: theme.sizes.headerBand,
@@ -109,32 +140,20 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xl,
     paddingHorizontal: theme.spacing.lg,
     alignItems: "center",
-    shadowColor: theme.colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 6,
+    ...theme.shadows.profileCard,
+    marginBottom: theme.spacing.md,
   },
-  infoContainer: {
+  editButton: {
+    position: "absolute",
+    top: theme.spacing.md,
+    right: theme.spacing.md,
+    backgroundColor: theme.colors.primary,
+    width: theme.sizes.iconButton,
+    height: theme.sizes.iconButton,
+    borderRadius: theme.sizes.iconButton / 2,
     alignItems: "center",
-    gap: theme.spacing.xs,
-    marginBottom: theme.spacing.lg,
-  },
-  name: {
-    fontSize: theme.typography.fontSizeXXL,
-    fontWeight: theme.typography.fontWeightBold,
-    color: theme.colors.textPrimary,
-    letterSpacing: -0.5,
-  },
-  emailRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing.xs,
-  },
-  email: {
-    fontSize: theme.typography.fontSizeSM,
-    color: theme.colors.textMuted,
-    letterSpacing: 0.2,
+    justifyContent: "center",
+    ...theme.shadows.editButton,
   },
   divider: {
     width: "100%",
@@ -142,17 +161,18 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.border,
     marginBottom: theme.spacing.lg,
   },
-  statsRow: {
+  testButton: {
     flexDirection: "row",
-    width: "100%",
-    justifyContent: "space-around",
     alignItems: "center",
-    marginBottom: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
+    width: "100%",
+    justifyContent: "center",
   },
-  statDivider: {
-    width: 1,
-    height: theme.sizes.iconButton,
-    backgroundColor: theme.colors.border,
+  testButtonText: {
+    marginLeft: theme.spacing.sm,
+    fontSize: 16,
+    color: theme.colors.primary,
+    fontWeight: "600",
   },
 });
 

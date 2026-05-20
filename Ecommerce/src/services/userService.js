@@ -1,4 +1,3 @@
- 
 import {
   doc,
   setDoc,
@@ -11,6 +10,8 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
+import { uploadProfileImage } from './cloudinaryService';
+import { sendAccountNotification } from './notificationService';
 import createUserModel from '@/models/userModel';
 import createOrderModel from '@/models/orderModel';
 import UserRole from '@/enums/UserRole';
@@ -147,6 +148,9 @@ const updateUserRole = async ({ uid = '', role = UserRole.USER } = {}) => {
   try {
     const userRef = doc(db, USERS_COLLECTION, uid);
     await updateDoc(userRef, { role, updatedAt: serverTimestamp() });
+    
+    await sendAccountNotification(uid, `Your account role has been updated to ${role}.`);
+
     return { error: null };
   } catch (err) {
     console.error('Update user role error:', err);
@@ -160,6 +164,12 @@ const toggleUserStatus = async ({ uid = '', isDisabled = false } = {}) => {
   try {
     const userRef = doc(db, USERS_COLLECTION, uid);
     await updateDoc(userRef, { isDisabled, updatedAt: serverTimestamp() });
+
+    await sendAccountNotification(
+      uid, 
+      isDisabled ? 'Your account has been disabled.' : 'Your account has been re-enabled.'
+    );
+
     return { error: null };
   } catch (err) {
     console.error('Toggle user status error:', err);
@@ -175,4 +185,5 @@ export {
   updateUserProfile,
   updateUserRole,
   toggleUserStatus,
+  uploadProfileImage,
 };

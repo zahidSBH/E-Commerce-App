@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useCallback, useState } from "react";
 import {
   View,
   ScrollView,
   TouchableOpacity,
   Text,
   StyleSheet,
+  ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -19,9 +21,10 @@ import PaymentSection from "@/components/order/PaymentSection";
 import SummarySection from "@/components/order/SummarySection";
 
 import CheckoutRoutes from "@/enums/CheckoutRoutes";
+import { savePlacedOrder } from "@/store/thunks/orderThunks";
 import theme from "@/constants/theme";
 
-const OrderPreviewScreen = ({ navigation }) => {
+const OrderPreviewScreen = ({ navigation = {} }) => {
   const {
     address = {},
     paymentMethod = "",
@@ -32,17 +35,35 @@ const OrderPreviewScreen = ({ navigation }) => {
     submitOrder,
   } = useOrder();
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const { cartItems = [], emptyCart } = useCart();
 
-  const handlePlaceOrder = () => {
-    submitOrder();
-    emptyCart();
-    navigation.navigate(CheckoutRoutes.ORDER_COMPLETE);
-  };
+  const handlePlaceOrder = useCallback(async () => {
+    if (isSubmitting) return;
 
-  const handleBack = () => {
+    setIsSubmitting(true);
+    try {
+      const resultAction = await submitOrder();
+
+      if (savePlacedOrder.fulfilled.match(resultAction)) {
+        emptyCart();
+        navigation.navigate(CheckoutRoutes.ORDER_COMPLETE);
+      } else if (savePlacedOrder.rejected.match(resultAction)) {
+        const errorMessage = resultAction.payload || "An unexpected error occurred.";
+        Alert.alert("Order Failed", errorMessage);
+      }
+    } catch (err) {
+      console.error("OrderPreviewScreen: handlePlaceOrder error:", err);
+      Alert.alert("Error", "Something went wrong while placing your order.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }, [isSubmitting, submitOrder, emptyCart, navigation]);
+
+  const handleBack = useCallback(() => {
     navigation.goBack();
-  };
+  }, [navigation]);
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
@@ -76,13 +97,20 @@ const OrderPreviewScreen = ({ navigation }) => {
           style={styles.placeButton}
           onPress={handlePlaceOrder}
           activeOpacity={0.85}
+          disabled={isSubmitting}
         >
-          <Ionicons
-            name="checkmark-circle-outline"
-            size={theme.iconSizes.md}
-            color={theme.colors.white}
-          />
-          <Text style={styles.placeButtonText}>Place Order</Text>
+          {isSubmitting ? (
+            <ActivityIndicator size="small" color={theme.colors.white} />
+          ) : (
+            <Ionicons
+              name="checkmark-circle-outline"
+              size={theme.iconSizes.md}
+              color={theme.colors.white}
+            />
+          )}
+          <Text style={styles.placeButtonText}>
+            {isSubmitting ? "Placing Order..." : "Place Order"}
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

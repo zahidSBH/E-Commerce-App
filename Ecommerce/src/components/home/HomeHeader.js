@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import HeaderNotificationIcon from "@/components/common/HeaderNotificationIcon";
 import theme from "@/constants/theme";
 
 const Greeting = ({ userName = "" }) => (
@@ -35,7 +36,10 @@ const HomeHeader = ({
   return (
     <View style={styles.container}>
       <Greeting userName={userName} />
-      <CartButton cartCount={cartCount} onPress={onCartPress} />
+      <View style={styles.rightActions}>
+        <HeaderNotificationIcon />
+        <CartButton cartCount={cartCount} onPress={onCartPress} />
+      </View>
     </View>
   );
 };
@@ -49,6 +53,11 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.lg,
     paddingBottom: theme.spacing.sm,
     backgroundColor: theme.colors.background,
+  },
+  rightActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.md,
   },
   greetingContainer: {
     gap: 2,

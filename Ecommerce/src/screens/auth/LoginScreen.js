@@ -1,9 +1,8 @@
-import React from "react";
+import React, { useEffect, useCallback } from "react";
 import {
   View,
-  Text,
   ScrollView,
-  TouchableOpacity,
+  Text,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -12,92 +11,44 @@ import { useForm, Controller } from "react-hook-form";
 
 import FormInput from "@/components/Input";
 import PrimaryButton from "@/components/PrimaryButton";
+import LoginHeader from "@/components/auth/LoginHeader";
+import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
+import AuthFooter from "@/components/auth/AuthFooter";
+import GoogleButton from "@/components/auth/GoogleButton";
+
 import useAuth from "@/hooks/useAuth";
 import { authValidation } from "@/validation/authValidation";
 import AuthRoutes from "@/enums/AuthRoutes";
 import theme from "@/constants/theme";
 
-const LoginScreen = ({ navigation = null }) => {
-  const { login, loading, error, clearError } = useAuth();
+const LoginScreen = ({ navigation = {}, initialError = null }) => {
+  const { login, signInWithGoogle, loading, error, clearError } = useAuth();
 
   const {
     control,
     handleSubmit,
     formState: { errors },
   } = useForm({
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = async (data) => {
-    await login(data);
-  };
+  useEffect(() => {
+    return () => clearError();
+  }, [clearError]);
 
-  const navigateToSignUp = () => {
+  const activeError = initialError ?? error ?? "";
+
+  const onSubmit = useCallback(
+    async (data = {}) => {
+      await login(data);
+    },
+    [login],
+  );
+
+  const handleNavigateToSignUp = useCallback(() => {
     clearError();
-    navigation?.navigate(AuthRoutes.SIGN_UP);
-  };
-
-  const Header = () => (
-    <View style={styles.header}>
-      <Text style={styles.title}>Welcome Back</Text>
-      <Text style={styles.subtitle}>Sign in to continue shopping</Text>
-    </View>
-  );
-
-  const FirebaseError = () => {
-    if (!error) return null;
-    return <Text style={styles.firebaseError}>{error}</Text>;
-  };
-
-  const EmailField = () => (
-    <Controller
-      control={control}
-      name="email"
-      rules={authValidation.email}
-      render={({ field: { onChange, onBlur, value } }) => (
-        <FormInput
-          label="Email Address"
-          placeholder="example@mail.com"
-          keyboardType="email-address"
-          value={value}
-          onChangeText={onChange}
-          onBlur={onBlur}
-          error={errors.email?.message ?? null}
-        />
-      )}
-    />
-  );
-
-  const PasswordField = () => (
-    <Controller
-      control={control}
-      name="password"
-      rules={authValidation.password}
-      render={({ field: { onChange, onBlur, value } }) => (
-        <FormInput
-          label="Password"
-          placeholder="Enter your password"
-          secureTextEntry
-          value={value}
-          onChangeText={onChange}
-          onBlur={onBlur}
-          error={errors.password?.message ?? null}
-        />
-      )}
-    />
-  );
-
-  const Footer = () => (
-    <View style={styles.footer}>
-      <Text style={styles.footerText}>Don't have an account? </Text>
-      <TouchableOpacity onPress={navigateToSignUp}>
-        <Text style={styles.footerLink}>Sign Up</Text>
-      </TouchableOpacity>
-    </View>
-  );
+    navigation.navigate?.(AuthRoutes.SIGN_UP);
+  }, [clearError, navigation]);
 
   return (
     <KeyboardAvoidingView
@@ -109,17 +60,60 @@ const LoginScreen = ({ navigation = null }) => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Header />
-        <FirebaseError />
-        <EmailField />
-        <PasswordField />
+        <LoginHeader />
+
+        <AuthErrorBanner message={activeError} />
+
+        <Controller
+          control={control}
+          name="email"
+          rules={authValidation.email}
+          render={({ field: { onChange, onBlur, value } }) => (
+            <FormInput
+              label="Email Address"
+              placeholder="example@mail.com"
+              keyboardType="email-address"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.email?.message ?? null}
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="password"
+          rules={authValidation.password}
+          render={({ field: { onChange, onBlur, value } }) => (
+            <FormInput
+              label="Password"
+              placeholder="Enter your password"
+              secureTextEntry
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.password?.message ?? null}
+            />
+          )}
+        />
+
         <PrimaryButton
           label="Log In"
           onPress={handleSubmit(onSubmit)}
           loading={loading}
           showArrow
         />
-        <Footer />
+
+        <View style={styles.dividerContainer}>
+          <View style={styles.divider} />
+          <Text style={styles.dividerText}>OR</Text>
+          <View style={styles.divider} />
+        </View>
+
+        <GoogleButton onPress={signInWithGoogle} loading={loading} />
+
+        <AuthFooter onPress={handleNavigateToSignUp} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -135,44 +129,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.lg,
     paddingTop: theme.spacing.xl,
     paddingBottom: theme.spacing.xxl,
+    gap: theme.spacing.md,
   },
-  header: {
-    alignItems: "center",
-    marginBottom: theme.spacing.xl,
-  },
-  title: {
-    fontSize: theme.typography.fontSizeXXL + 4,
-    fontWeight: theme.typography.fontWeightBold,
-    color: theme.colors.textPrimary,
-    marginBottom: theme.spacing.sm,
-  },
-  subtitle: {
-    fontSize: theme.typography.fontSizeMD,
-    color: theme.colors.textSecondary,
-    textAlign: "center",
-  },
-  firebaseError: {
-    fontSize: theme.typography.fontSizeSM,
-    color: theme.colors.error,
-    textAlign: "center",
-    marginBottom: theme.spacing.md,
-    backgroundColor: "#FFEBEE",
-    padding: theme.spacing.sm,
-    borderRadius: theme.borderRadius.md,
-  },
-  footer: {
+  dividerContainer: {
     flexDirection: "row",
-    justifyContent: "center",
-    marginTop: theme.spacing.xl,
+    alignItems: "center",
+    marginVertical: theme.spacing.sm,
+    gap: theme.spacing.sm,
   },
-  footerText: {
-    fontSize: theme.typography.fontSizeMD,
-    color: theme.colors.textSecondary,
+  divider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: theme.colors.border,
   },
-  footerLink: {
-    fontSize: theme.typography.fontSizeMD,
-    color: theme.colors.primary,
-    fontWeight: theme.typography.fontWeightSemiBold,
+  dividerText: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.fontSizeXS,
+    fontWeight: theme.typography.fontWeightBold,
   },
 });
 

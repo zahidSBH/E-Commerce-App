@@ -2,20 +2,26 @@
   "expo": {
     "name": "Ecommerce",
     "slug": "Ecommerce",
+    "scheme": "ecommerce",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "jsEngine": "hermes",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff",
-      "jsEngine": "hermes"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "jsEngine": "hermes",
+      "bundleIdentifier": "com.zahid7711.Ecommerce"
     },
     "android": {
+      "jsEngine": "hermes",
+      "package": "com.zahid7711.Ecommerce",
+      "googleServicesFile": "./fcm.json",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,6 +32,28 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": ["expo-secure-store"]
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#000000"
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.898036280152-ghhb34nmmstcmn28ga8kvbvljo9dispj"
+        }
+      ]
+    ],
+    "owner": "zahidd101",
+    "extra": {
+      "eas": {
+        "projectId": "6e7163bd-1cda-42be-b1a1-95f64b8701f4"
+      }
+    }
   }
 }
